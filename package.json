@@ -1,0 +1,17 @@
+{
+  "name": "churnguard",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "dev": "echo 'Ejecuta scripts en backend/ y frontend/'",
+    "format": "echo 'Configura Prettier a nivel de repo'",
+    "lint": "echo 'Configura linters en cada paquete'"
+  }
+}

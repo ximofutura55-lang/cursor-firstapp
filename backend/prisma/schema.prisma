@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String         @id @default(uuid())
+  whopUserId     String         @unique
+  email          String
+  name           String?
+  createdAt      DateTime       @default(now())
+
+  subscriptions  Subscription[]
+  notifications  Notification[]
+}
+
+model Subscription {
+  id               String         @id @default(uuid())
+  userId           String
+  whopSubId        String         @unique
+  stripeSubId      String?
+  status           String
+  cardLastFour     String?
+  cardExpMonth     Int?
+  cardExpYear      Int?
+  nextBillingDate  DateTime
+  amount           Float?
+  riskReason       String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  user             User           @relation(fields: [userId], references: [id])
+  notifications    Notification[]
+}
+
+model Notification {
+  id              String        @id @default(uuid())
+  subscriptionId  String
+  userId          String
+  channel         String
+  type            String
+  sentAt          DateTime      @default(now())
+  opened          Boolean       @default(false)
+  clicked         Boolean       @default(false)
+
+  subscription    Subscription  @relation(fields: [subscriptionId], references: [id])
+  user            User          @relation(fields: [userId], references: [id])
+}
+
+model Settings {
+  id                String    @id @default(uuid())
+  whopCompanyId     String    @unique
+  emailEnabled      Boolean   @default(true)
+  smsEnabled        Boolean   @default(false)
+  discordEnabled    Boolean   @default(false)
+  notifyDaysBefore  Json      @default("[30, 15, 5, 1]")
+  gracePeriodDays   Int       @default(7)
+  emailTemplate     String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
